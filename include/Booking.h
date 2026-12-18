@@ -6,7 +6,7 @@
 #include <string>
 using namespace std;
 
-// Stores the information about one ticket booking
+// Store Information 
 struct Booking {
     int ticketID;
     int customerID;
@@ -55,7 +55,7 @@ inline void displayBooking(const Booking& booking) {
     if (booking.isActive)
         cout << "\nStatus: Active\n";
     else
-        cout << "\nStatus: Cancelled\n";
+        cout<<"Status Cancelled"<<endl;
 }
 
 #endif
