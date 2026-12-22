@@ -1,87 +1,509 @@
+
+#include "Booking.h"
+#include "DatasetLoader.h"
+#include "Array.h"
+#include "LinkedList.h"
+#include "BST.h"
+#include "AVL.h"
+
 #include <iostream>
 #include <string>
+#include <vector>
+#include <chrono>
 #include <limits>
-
-#include "../include/TicketingPlatform.h"
-#include "../include/BenchmarkLab.h"
+#include <stdexcept>
 
 using namespace std;
+using namespace std::chrono;
 
+// ==========================================
+// DISPLAY APPLICATION HEADER
+// ==========================================
 
-// =========================================
-// INPUT HELPER FUNCTIONS
-// =========================================
+void displayHeader() {
 
-// Read an integer safely
-int readInt(string message) {
+    cout << "\n";
+    cout << "============================================\n";
+    cout << "       MULTI-EVENT TICKETING PLATFORM       \n";
+    cout << "============================================\n";
+}
 
-    int value;
+// ==========================================
+// LOAD DATA INTO ALL FOUR STRUCTURES
+// ==========================================
 
-    while (true) {
+void loadAllStructures(
+    const vector<Booking>& bookings,
+    DynamicArray& array,
+    LinkedList& linkedList,
+    BST& bst,
+    AVL& avl
+) {
 
-        cout << message;
+    cout << "\nLoading records into data structures...\n";
 
-        if (cin >> value) {
+    for (const Booking& booking : bookings) {
+
+        array.append(booking);
+        linkedList.append(booking);
+
+        bst.insert(booking);
+        avl.insert(booking);
+    }
+
+    cout << "\nDataset loaded successfully!\n";
+
+    cout << "Dynamic Array: " << array.size() << " records\n";
+    cout << "Linked List:   " << linkedList.size() << " records\n";
+    cout << "BST:           " << bst.size() << " records\n";
+    cout << "AVL:           " << avl.size() << " records\n";
+}
+
+// ==========================================
+// DISPLAY EXECUTION TIME
+// ==========================================
+
+void displayTime(double microseconds) {
+
+    cout << "\nExecution Time: "
+         << microseconds
+         << " microseconds\n";
+}
+
+// ==========================================
+// GENERIC DATA STRUCTURE MENU
+// ==========================================
+
+template <typename Structure>
+void runStructureMenu(
+    Structure& structure,
+    const string& structureName
+) {
+
+    int choice;
+
+    do {
+
+        cout << "\n============================================\n";
+        cout << "             " << structureName << "\n";
+        cout << "============================================\n";
+
+        cout << "1. Display Bookings\n";
+        cout << "2. Search Booking\n";
+        cout << "3. Insert Booking\n";
+        cout << "4. Delete Booking\n";
+        cout << "5. Display Total Records\n";
+        cout << "0. Back to Main Menu\n";
+
+        cout << "\nEnter your choice: ";
+
+        if (!(cin >> choice)) {
+
+            cin.clear();
+            cin.ignore(
+                numeric_limits<streamsize>::max(),
+                '\n'
+            );
+
+            cout << "Invalid input!\n";
+            continue;
+        }
+
+        switch (choice) {
+
+            // ----------------------------------
+            // DISPLAY BOOKINGS
+            // ----------------------------------
+
+            case 1: {
+
+                cout << "\nDisplaying bookings...\n";
+
+                structure.display(20);
+
+                break;
+            }
+
+            // ----------------------------------
+            // SEARCH BOOKING
+            // ----------------------------------
+
+            case 2: {
+
+                int bookingID;
+
+                cout << "\nEnter Booking ID: ";
+                cin >> bookingID;
+
+                auto start = steady_clock::now();
+
+                Booking* result = structure.search(bookingID);
+
+                auto end = steady_clock::now();
+
+                double elapsed =
+                    duration<double, micro>(
+                        end - start
+                    ).count();
+
+                if (result != nullptr) {
+
+                    cout << "\nBooking found!\n";
+
+                    result->display();
+                }
+
+                else {
+
+                    cout << "\nBooking not found!\n";
+                }
+
+                displayTime(elapsed);
+
+                break;
+            }
+
+            // ----------------------------------
+            // INSERT BOOKING
+            // ----------------------------------
+
+            case 3: {
+
+                int bookingID;
+                int customerID;
+                int eventID;
+                int quantity;
+
+                string customerName;
+                string eventName;
+                string bookingDate;
+                string paymentStatus;
+
+                cout << "\nEnter Booking ID: ";
+                cin >> bookingID;
+
+                cout << "Enter Customer ID: ";
+                cin >> customerID;
+
+                cin.ignore(
+                    numeric_limits<streamsize>::max(),
+                    '\n'
+                );
+
+                cout << "Enter Customer Name: ";
+                getline(cin, customerName);
+
+                cout << "Enter Event ID: ";
+                cin >> eventID;
+
+                cin.ignore(
+                    numeric_limits<streamsize>::max(),
+                    '\n'
+                );
+
+                cout << "Enter Event Name: ";
+                getline(cin, eventName);
+
+                cout << "Enter Ticket Quantity: ";
+                cin >> quantity;
+
+                cin.ignore(
+                    numeric_limits<streamsize>::max(),
+                    '\n'
+                );
+
+                cout << "Enter Booking Date (YYYY-MM-DD): ";
+                getline(cin, bookingDate);
+
+                cout << "Enter Payment Status: ";
+                getline(cin, paymentStatus);
+
+                if (quantity <= 0) {
+
+                    cout << "\nTicket quantity must be positive!\n";
+                    break;
+                }
+
+                Booking newBooking(
+                    bookingID,
+                    customerID,
+                    customerName,
+                    eventID,
+                    eventName,
+                    quantity,
+                    bookingDate,
+                    paymentStatus
+                );
+
+                auto start = steady_clock::now();
+
+                bool inserted = structure.insert(newBooking);
+
+                auto end = steady_clock::now();
+
+                double elapsed =
+                    duration<double, micro>(
+                        end - start
+                    ).count();
+
+                if (inserted) {
+
+                    cout << "\nBooking inserted successfully!\n";
+                }
+
+                else {
+
+                    cout << "\nDuplicate Booking ID! Insertion rejected.\n";
+                }
+
+                displayTime(elapsed);
+
+                break;
+            }
+
+            // ----------------------------------
+            // DELETE BOOKING
+            // ----------------------------------
+
+            case 4: {
+
+                int bookingID;
+
+                cout << "\nEnter Booking ID to delete: ";
+                cin >> bookingID;
+
+                auto start = steady_clock::now();
+
+                bool deleted = structure.remove(bookingID);
+
+                auto end = steady_clock::now();
+
+                double elapsed =
+                    duration<double, micro>(
+                        end - start
+                    ).count();
+
+                if (deleted) {
+
+                    cout << "\nBooking deleted successfully!\n";
+                }
+
+                else {
+
+                    cout << "\nBooking ID not found!\n";
+                }
+
+                displayTime(elapsed);
+
+                break;
+            }
+
+            // ----------------------------------
+            // TOTAL RECORDS
+            // ----------------------------------
+
+            case 5: {
+
+                cout << "\nTotal records: "
+                     << structure.size()
+                     << '\n';
+
+                break;
+            }
+
+            case 0:
+
+                cout << "\nReturning to Main Menu...\n";
+
+                break;
+
+            default:
+
+                cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+}
+
+// ==========================================
+// MAIN FUNCTION
+// ==========================================
+
+int main() {
+
+    displayHeader();
+
+    // --------------------------------------
+    // DATASET FILE
+    // --------------------------------------
+
+    string filename;
+
+    cout << "\nEnter dataset path";
+    cout << " (Press Enter for default): ";
+
+    getline(cin, filename);
+
+    if (filename.empty()) {
+        filename = "data/bookings_100k.csv";
+    }
+
+    // --------------------------------------
+    // CREATE FOUR DATA STRUCTURES
+    // --------------------------------------
+
+    DynamicArray array;
+
+    LinkedList linkedList;
+
+    BST bst;
+
+    AVL avl;
+
+    // --------------------------------------
+    // LOAD CSV DATASET
+    // --------------------------------------
+
+    vector<Booking> bookings;
+
+    try {
+
+        bookings = DatasetLoader::loadCSV(filename);
+
+        if (bookings.empty()) {
+
+            cout << "\nDataset contains no booking records.\n";
+
+            return 1;
+        }
+
+        loadAllStructures(
+            bookings,
+            array,
+            linkedList,
+            bst,
+            avl
+        );
+    }
+
+    catch (const exception& error) {
+
+        cerr << "\nDataset loading failed: "
+             << error.what()
+             << '\n';
+
+        return 1;
+    }
+
+    // --------------------------------------
+    // MAIN MENU
+    // --------------------------------------
+
+    int choice;
+
+    do {
+
+        cout << "\n============================================\n";
+        cout << "                MAIN MENU                  \n";
+        cout << "============================================\n";
+
+        cout << "1. Dynamic Array\n";
+        cout << "2. Singly Linked List\n";
+        cout << "3. Binary Search Tree (BST)\n";
+        cout << "4. AVL Tree\n";
+        cout << "5. Display Dataset Information\n";
+        cout << "0. Exit\n";
+
+        cout << "\nSelect Data Structure: ";
+
+        if (!(cin >> choice)) {
+
+            cin.clear();
 
             cin.ignore(
                 numeric_limits<streamsize>::max(),
                 '\n'
             );
 
-            return value;
+            cout << "\nInvalid input!\n";
+
+            continue;
         }
 
-        cout << "\nInvalid input! Enter a number.\n";
+        switch (choice) {
 
-        cin.clear();
+            case 1:
 
-        cin.ignore(
-            numeric_limits<streamsize>::max(),
-            '\n'
-        );
-    }
-}
+                runStructureMenu(
+                    array,
+                    "DYNAMIC ARRAY"
+                );
 
+                break;
 
-// Read a complete line
-string readString(string message) {
+            case 2:
 
-    string value;
+                runStructureMenu(
+                    linkedList,
+                    "SINGLY LINKED LIST"
+                );
 
-    cout << message;
+                break;
 
-    getline(cin, value);
+            case 3:
 
-    return value;
-}
+                runStructureMenu(
+                    bst,
+                    "BINARY SEARCH TREE"
+                );
 
+                break;
 
-// =========================================
-// ADMIN LOGIN
-// =========================================
+            case 4:
 
-bool adminLogin() {
+                runStructureMenu(
+                    avl,
+                    "AVL TREE"
+                );
 
-    const string ADMIN_USERNAME = "admin";
-    const string ADMIN_PASSWORD = "12345";
+                break;
 
-    cout << "\n====================================\n";
-    cout << "            ADMIN LOGIN\n";
-    cout << "====================================\n";
+            case 5:
 
-    string username = readString("Username: ");
+                cout << "\n========== DATASET INFORMATION ==========\n";
 
-    string password = readString("Password: ");
+                cout << "Dataset file: " << filename << '\n';
 
-    if (username == ADMIN_USERNAME &&
-        password == ADMIN_PASSWORD) {
+                cout << "Total bookings: " << bookings.size() << '\n';
 
-        cout << "\nAdmin login successful!\n";
+                cout << "Total structures: 4\n";
 
-        return true;
-    }
+                cout << "Array records: " << array.size() << '\n';
 
-    cout << "\nIncorrect username or password!\n";
+                cout << "Linked List records: "
+                     << linkedList.size() << '\n';
 
-    return false;
+                cout << "BST records: " << bst.size() << '\n';
+
+                cout << "AVL records: " << avl.size() << '\n';
+
+                cout << "AVL tree height: "
+                     << avl.getTreeHeight() << '\n';
+
+                break;
+
+            case 0:
+
+                cout << "\nThank you for using the platform!\n";
+
+                break;
+
+            default:
+
+                cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
 }
