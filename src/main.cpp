@@ -5,19 +5,22 @@
 #include "LinkedList.h"
 #include "BST.h"
 #include "AVL.h"
+#include "Benchmark.h"
 
 #include <iostream>
 #include <string>
 #include <vector>
 #include <chrono>
 #include <limits>
+#include <algorithm>
+#include <random>
 #include <stdexcept>
 
 using namespace std;
 using namespace std::chrono;
 
 // ==========================================
-// DISPLAY APPLICATION HEADER
+// APPLICATION HEADER
 // ==========================================
 
 void displayHeader() {
@@ -29,7 +32,7 @@ void displayHeader() {
 }
 
 // ==========================================
-// LOAD DATA INTO ALL FOUR STRUCTURES
+// LOAD ALL FOUR DATA STRUCTURES
 // ==========================================
 
 void loadAllStructures(
@@ -40,23 +43,70 @@ void loadAllStructures(
     AVL& avl
 ) {
 
-    cout << "\nLoading records into data structures...\n";
+    cout << "\n============================================\n";
+    cout << "          LOADING DATA STRUCTURES           \n";
+    cout << "============================================\n";
+
+    // 1. Dynamic Array
+
+    cout << "\n[1/4] Loading Dynamic Array...\n";
 
     for (const Booking& booking : bookings) {
-
         array.append(booking);
-        linkedList.append(booking);
+    }
 
+    cout << "Dynamic Array: "
+         << array.size() << " records loaded.\n";
+
+    // 2. Singly Linked List
+
+    cout << "\n[2/4] Loading Singly Linked List...\n";
+
+    for (const Booking& booking : bookings) {
+        linkedList.append(booking);
+    }
+
+    cout << "Linked List: "
+         << linkedList.size() << " records loaded.\n";
+
+    // 3. Binary Search Tree
+
+    cout << "\n[3/4] Loading Binary Search Tree...\n";
+
+    // Shuffle insertion order to reduce degeneration
+    // caused by sequential Booking IDs.
+
+    vector<Booking> bstRecords = bookings;
+
+    mt19937 generator(42);
+
+    shuffle(
+        bstRecords.begin(),
+        bstRecords.end(),
+        generator
+    );
+
+    for (const Booking& booking : bstRecords) {
         bst.insert(booking);
+    }
+
+    cout << "BST: "
+         << bst.size() << " records loaded.\n";
+
+    // 4. AVL Tree
+
+    cout << "\n[4/4] Loading AVL Tree...\n";
+
+    for (const Booking& booking : bookings) {
         avl.insert(booking);
     }
 
-    cout << "\nDataset loaded successfully!\n";
+    cout << "AVL: "
+         << avl.size() << " records loaded.\n";
 
-    cout << "Dynamic Array: " << array.size() << " records\n";
-    cout << "Linked List:   " << linkedList.size() << " records\n";
-    cout << "BST:           " << bst.size() << " records\n";
-    cout << "AVL:           " << avl.size() << " records\n";
+    cout << "\n============================================\n";
+    cout << "       ALL STRUCTURES LOADED SUCCESSFULLY   \n";
+    cout << "============================================\n";
 }
 
 // ==========================================
@@ -80,7 +130,7 @@ void runStructureMenu(
     const string& structureName
 ) {
 
-    int choice;
+    int choice = -1;
 
     do {
 
@@ -100,20 +150,19 @@ void runStructureMenu(
         if (!(cin >> choice)) {
 
             cin.clear();
+
             cin.ignore(
                 numeric_limits<streamsize>::max(),
                 '\n'
             );
 
-            cout << "Invalid input!\n";
+            cout << "\nInvalid input! Enter a number.\n";
             continue;
         }
 
         switch (choice) {
 
-            // ----------------------------------
             // DISPLAY BOOKINGS
-            // ----------------------------------
 
             case 1: {
 
@@ -124,16 +173,26 @@ void runStructureMenu(
                 break;
             }
 
-            // ----------------------------------
             // SEARCH BOOKING
-            // ----------------------------------
 
             case 2: {
 
                 int bookingID;
 
                 cout << "\nEnter Booking ID: ";
-                cin >> bookingID;
+
+                if (!(cin >> bookingID)) {
+
+                    cin.clear();
+
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "\nInvalid Booking ID!\n";
+                    break;
+                }
 
                 auto start = steady_clock::now();
 
@@ -152,7 +211,6 @@ void runStructureMenu(
 
                     result->display();
                 }
-
                 else {
 
                     cout << "\nBooking not found!\n";
@@ -163,9 +221,7 @@ void runStructureMenu(
                 break;
             }
 
-            // ----------------------------------
             // INSERT BOOKING
-            // ----------------------------------
 
             case 3: {
 
@@ -180,10 +236,32 @@ void runStructureMenu(
                 string paymentStatus;
 
                 cout << "\nEnter Booking ID: ";
-                cin >> bookingID;
+
+                if (!(cin >> bookingID)) {
+
+                    cin.clear();
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "Invalid Booking ID!\n";
+                    break;
+                }
 
                 cout << "Enter Customer ID: ";
-                cin >> customerID;
+
+                if (!(cin >> customerID)) {
+
+                    cin.clear();
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "Invalid Customer ID!\n";
+                    break;
+                }
 
                 cin.ignore(
                     numeric_limits<streamsize>::max(),
@@ -194,7 +272,18 @@ void runStructureMenu(
                 getline(cin, customerName);
 
                 cout << "Enter Event ID: ";
-                cin >> eventID;
+
+                if (!(cin >> eventID)) {
+
+                    cin.clear();
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "Invalid Event ID!\n";
+                    break;
+                }
 
                 cin.ignore(
                     numeric_limits<streamsize>::max(),
@@ -205,7 +294,18 @@ void runStructureMenu(
                 getline(cin, eventName);
 
                 cout << "Enter Ticket Quantity: ";
-                cin >> quantity;
+
+                if (!(cin >> quantity)) {
+
+                    cin.clear();
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "Invalid quantity!\n";
+                    break;
+                }
 
                 cin.ignore(
                     numeric_limits<streamsize>::max(),
@@ -250,7 +350,6 @@ void runStructureMenu(
 
                     cout << "\nBooking inserted successfully!\n";
                 }
-
                 else {
 
                     cout << "\nDuplicate Booking ID! Insertion rejected.\n";
@@ -261,16 +360,26 @@ void runStructureMenu(
                 break;
             }
 
-            // ----------------------------------
             // DELETE BOOKING
-            // ----------------------------------
 
             case 4: {
 
                 int bookingID;
 
                 cout << "\nEnter Booking ID to delete: ";
-                cin >> bookingID;
+
+                if (!(cin >> bookingID)) {
+
+                    cin.clear();
+
+                    cin.ignore(
+                        numeric_limits<streamsize>::max(),
+                        '\n'
+                    );
+
+                    cout << "\nInvalid Booking ID!\n";
+                    break;
+                }
 
                 auto start = steady_clock::now();
 
@@ -287,7 +396,6 @@ void runStructureMenu(
 
                     cout << "\nBooking deleted successfully!\n";
                 }
-
                 else {
 
                     cout << "\nBooking ID not found!\n";
@@ -298,9 +406,7 @@ void runStructureMenu(
                 break;
             }
 
-            // ----------------------------------
             // TOTAL RECORDS
-            // ----------------------------------
 
             case 5: {
 
@@ -313,8 +419,109 @@ void runStructureMenu(
 
             case 0:
 
-                cout << "\nReturning to Main Menu...\n";
+                cout << "\nReturning to Event & Booking Management...\n";
+                break;
 
+            default:
+
+                cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+}
+
+// ==========================================
+// EVENT & BOOKING MANAGEMENT MENU
+// ==========================================
+
+void runManagementMenu(
+    DynamicArray& array,
+    LinkedList& linkedList,
+    BST& bst,
+    AVL& avl
+) {
+
+    int choice = -1;
+
+    do {
+
+        cout << "\n============================================\n";
+        cout << "       EVENT & BOOKING MANAGEMENT\n";
+        cout << "============================================\n";
+
+        cout << "1. Dynamic Array\n";
+        cout << "2. Singly Linked List\n";
+        cout << "3. Binary Search Tree (BST)\n";
+        cout << "4. AVL Tree\n";
+        cout << "5. Display Dataset Information\n";
+        cout << "0. Back to Main Menu\n";
+
+        cout << "\nEnter choice: ";
+
+        if (!(cin >> choice)) {
+
+            cin.clear();
+
+            cin.ignore(
+                numeric_limits<streamsize>::max(),
+                '\n'
+            );
+
+            cout << "\nInvalid input! Enter a number.\n";
+            continue;
+        }
+
+        switch (choice) {
+
+            case 1:
+
+                runStructureMenu(array, "DYNAMIC ARRAY");
+                break;
+
+            case 2:
+
+                runStructureMenu(linkedList, "SINGLY LINKED LIST");
+                break;
+
+            case 3:
+
+                runStructureMenu(bst, "BINARY SEARCH TREE");
+                break;
+
+            case 4:
+
+                runStructureMenu(avl, "AVL TREE");
+                break;
+
+            case 5: {
+
+                cout << "\n========== DATASET INFORMATION ==========\n";
+
+                cout << "Total structures: 4\n";
+
+                cout << "Dynamic Array records: "
+                     << array.size() << '\n';
+
+                cout << "Linked List records: "
+                     << linkedList.size() << '\n';
+
+                cout << "BST records: "
+                     << bst.size() << '\n';
+
+                cout << "AVL records: "
+                     << avl.size() << '\n';
+
+                cout << "AVL tree height: "
+                     << avl.getTreeHeight() << '\n';
+
+                cout << "=========================================\n";
+
+                break;
+            }
+
+            case 0:
+
+                cout << "\nReturning to Main Menu...\n";
                 break;
 
             default:
@@ -333,9 +540,7 @@ int main() {
 
     displayHeader();
 
-    // --------------------------------------
-    // DATASET FILE
-    // --------------------------------------
+    // DATASET PATH
 
     string filename;
 
@@ -348,34 +553,36 @@ int main() {
         filename = "data/bookings_100k.csv";
     }
 
-    // --------------------------------------
-    // CREATE FOUR DATA STRUCTURES
-    // --------------------------------------
+    // CREATE DATA STRUCTURES
 
     DynamicArray array;
-
     LinkedList linkedList;
-
     BST bst;
-
     AVL avl;
 
-    // --------------------------------------
-    // LOAD CSV DATASET
-    // --------------------------------------
+    // LOAD DATASET
 
     vector<Booking> bookings;
 
     try {
+
+        cout << "\nReading dataset...\n";
 
         bookings = DatasetLoader::loadCSV(filename);
 
         if (bookings.empty()) {
 
             cout << "\nDataset contains no booking records.\n";
-
             return 1;
         }
+
+        cout << "\nDataset loaded successfully!\n";
+
+        cout << "Total bookings: "
+             << bookings.size()
+             << '\n';
+
+        // LOAD ALL FOUR STRUCTURES
 
         loadAllStructures(
             bookings,
@@ -384,37 +591,34 @@ int main() {
             bst,
             avl
         );
-    }
 
+    }
     catch (const exception& error) {
 
-        cerr << "\nDataset loading failed: "
+        cerr << "\nApplication error: "
              << error.what()
              << '\n';
 
         return 1;
     }
 
-    // --------------------------------------
+    // ======================================
     // MAIN MENU
-    // --------------------------------------
+    // ======================================
 
-    int choice;
+    int choice = -1;
 
     do {
 
         cout << "\n============================================\n";
-        cout << "                MAIN MENU                  \n";
+        cout << "       MULTI-EVENT TICKETING PLATFORM\n";
         cout << "============================================\n";
 
-        cout << "1. Dynamic Array\n";
-        cout << "2. Singly Linked List\n";
-        cout << "3. Binary Search Tree (BST)\n";
-        cout << "4. AVL Tree\n";
-        cout << "5. Display Dataset Information\n";
+        cout << "1. Event & Booking Management\n";
+        cout << "2. Run Benchmarks\n";
         cout << "0. Exit\n";
 
-        cout << "\nSelect Data Structure: ";
+        cout << "\nEnter choice: ";
 
         if (!(cin >> choice)) {
 
@@ -425,77 +629,58 @@ int main() {
                 '\n'
             );
 
-            cout << "\nInvalid input!\n";
-
+            cout << "\nInvalid input! Enter a number.\n";
             continue;
         }
 
         switch (choice) {
 
+            // EVENT & BOOKING MANAGEMENT
+
             case 1:
 
-                runStructureMenu(
+                runManagementMenu(
                     array,
-                    "DYNAMIC ARRAY"
-                );
-
-                break;
-
-            case 2:
-
-                runStructureMenu(
                     linkedList,
-                    "SINGLY LINKED LIST"
-                );
-
-                break;
-
-            case 3:
-
-                runStructureMenu(
                     bst,
-                    "BINARY SEARCH TREE"
+                    avl
                 );
 
                 break;
 
-            case 4:
+            // RUN BENCHMARKS
 
-                runStructureMenu(
-                    avl,
-                    "AVL TREE"
-                );
+            case 2: {
 
-                break;
+                cout << "\n============================================\n";
+                cout << "             RUNNING BENCHMARKS\n";
+                cout << "============================================\n";
 
-            case 5:
+                try {
 
-                cout << "\n========== DATASET INFORMATION ==========\n";
+                    Benchmark::runAll(
+                        bookings,
+                        "benchmarks/results.csv"
+                    );
 
-                cout << "Dataset file: " << filename << '\n';
+                    cout << "\nBenchmark results saved successfully!\n";
 
-                cout << "Total bookings: " << bookings.size() << '\n';
+                }
+                catch (const exception& error) {
 
-                cout << "Total structures: 4\n";
-
-                cout << "Array records: " << array.size() << '\n';
-
-                cout << "Linked List records: "
-                     << linkedList.size() << '\n';
-
-                cout << "BST records: " << bst.size() << '\n';
-
-                cout << "AVL records: " << avl.size() << '\n';
-
-                cout << "AVL tree height: "
-                     << avl.getTreeHeight() << '\n';
+                    cerr << "\nBenchmark error: "
+                         << error.what()
+                         << '\n';
+                }
 
                 break;
+            }
+
+            // EXIT
 
             case 0:
 
                 cout << "\nThank you for using the platform!\n";
-
                 break;
 
             default:
