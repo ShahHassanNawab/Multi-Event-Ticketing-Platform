@@ -1,3 +1,4 @@
+
 @echo off
 title Multi-Event Ticketing Platform
 cd /d "%~dp0"
@@ -12,7 +13,6 @@ echo [1/3] Checking C++ compiler...
 where g++ >nul 2>nul
 if errorlevel 1 (
     echo ERROR: g++ was not found.
-    echo Please check your MinGW installation and PATH.
     pause
     exit /b 1
 )
@@ -32,31 +32,53 @@ if errorlevel 1 (
 
 echo.
 echo Compilation successful!
-echo.
-echo [3/3] Starting application...
+echo Starting application...
 echo.
 
 TicketPlatform.exe
 
 echo.
 echo ==========================================
-echo          GENERATING BENCHMARK GRAPHS
+echo       GENERATE BENCHMARK GRAPHS?
 echo ==========================================
 echo.
 
-if exist benchmarks\results.csv (
-    python benchmarks\generate_graphs.py
-
-    if errorlevel 1 (
-        echo.
-        echo WARNING: Graph generation failed.
-        echo Check Python, pandas and matplotlib installation.
-    )
-) else (
+if not exist benchmarks\results.csv (
     echo No benchmark results found.
-    echo Run the benchmark first to generate results.csv.
+    echo Please run the benchmark first.
+    goto finish
 )
 
+echo Do you want to generate benchmark graphs?
+choice /C YN /M "Select Yes or No"
+
+if errorlevel 2 goto skip
+if errorlevel 1 goto generate
+
+:generate
+echo.
+echo Generating benchmark graphs...
+echo.
+
+python benchmarks\generate_graphs.py
+
+if errorlevel 1 (
+    echo.
+    echo ERROR: Graph generation failed!
+    echo Check Python, pandas and matplotlib.
+    goto finish
+)
+
+echo.
+echo Graphs generated successfully!
+echo Location: benchmarks\graphs
+goto finish
+
+:skip
+echo.
+echo Graph generation skipped.
+
+:finish
 echo.
 echo ==========================================
 echo             PROCESS COMPLETE
